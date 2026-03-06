@@ -26,7 +26,7 @@ def get_cpu_count() -> int:
     return len(os.sched_getaffinity(0))
 
 
-def get_memory_limit() -> int:
+def get_memory_limit() -> int | None:
     """
 
     Returns

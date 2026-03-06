@@ -1,13 +1,15 @@
+from typing import NamedTuple
+from argparse import Namespace
 import argparse
 import copy
 import functools
 import sys
 from collections import namedtuple
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Optional, cast, overload
 
 from chris_plugin._registration import register, PluginDetails
-from chris_plugin.main_function import MainFunction, is_plugin_main, is_fs, T
+from chris_plugin.main_function import MainFunction, FsMainFunction, DsMainFunction, is_plugin_main, is_fs, T
 from chris_plugin.types import ChrisPluginType
 
 
@@ -45,8 +47,16 @@ def _check_is_dir(d: Path):
         sys.exit(1)
 
 
+@overload
 def chris_plugin(
-    main: MainFunction = None,
+    main: MainFunction,
+    /,
+) -> Callable[[], T]: ...
+
+
+@overload
+def chris_plugin(
+    main: None = None,
     /,
     *,
     parser: Optional[argparse.ArgumentParser] = None,
@@ -63,7 +73,28 @@ def chris_plugin(
     min_gpu_limit: int = 0,
     max_gpu_limit: int = 0,
     singleton: bool = True,
-):
+) -> Callable[[MainFunction], Callable[[], T]]: ...
+
+
+def chris_plugin(
+    main: Optional[MainFunction] = None,
+    /,
+    *,
+    parser: Optional[argparse.ArgumentParser] = None,
+    plugin_type: Optional[ChrisPluginType] = None,
+    category: str = "",
+    icon: str = "",
+    title: Optional[str] = None,
+    min_number_of_workers: int = 1,
+    max_number_of_workers: int = 1,
+    min_memory_limit: str = "",
+    max_memory_limit: str = "",
+    min_cpu_limit: str = "",
+    max_cpu_limit: str = "",
+    min_gpu_limit: int = 0,
+    max_gpu_limit: int = 0,
+    singleton: bool = True,
+) -> Callable[[MainFunction], Callable[[], T]] | Callable[[], T]:
     """
     Creates a decorator which identifies a *ChRIS* plugin main function
     and associates the *ChRIS* plugin with metadata.
@@ -206,6 +237,7 @@ def chris_plugin(
             parser = argparse.ArgumentParser()
         else:
             parser = copy.deepcopy(parser)
+            assert parser is not None
 
         # currently required by ChRIS
         # https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/1cb155fa32571a5414cc9cd1cd4d4814ba5f1596/chris_backend/plugininstances/services/manager.py#L320
@@ -240,28 +272,34 @@ def chris_plugin(
                 )
             )
 
-        @functools.wraps(main)
+        @functools.wraps(cast(Callable[..., T], main))
         def wrapper(*args) -> T:
             if args:
                 options, inputdir, outputdir = _call_from_python(args)
             else:
+                assert parser is not None
                 options, inputdir, outputdir = _call_from_cli(parser)
-
-            if verified_type == "fs" and inputdir is not None:
-                raise ValueError(f"inputdir={inputdir} given to fs-type plugin")
 
             output_path = Path(outputdir)
             _mkdir(output_path)
 
             if verified_type == "fs":
-                return main(options, output_path)
+                fs_main = cast(FsMainFunction[T], main)
+                if inputdir is not None:
+                    raise ValueError(f"inputdir={inputdir} given to fs-type plugin")
 
-            if inputdir is None:
-                raise ValueError("inputdir is None")
+                
+                return fs_main(options, output_path)
 
-            input_path = Path(inputdir)
-            _check_is_dir(input_path)
-            return main(options, input_path, output_path)
+            else:
+                ds_main: DsMainFunction[T] = cast(DsMainFunction[T], main)
+                if inputdir is None:
+                    raise ValueError("inputdir is None")
+
+                input_path = Path(inputdir)
+                _check_is_dir(input_path)
+
+                return ds_main(options, input_path, output_path)
 
         return wrapper
 
@@ -274,15 +312,18 @@ def chris_plugin(
     return wrap(main)
 
 
-_MainArgs = namedtuple("_MainArgs", ["options", "inputdir", "outputdir"])
-
+class _MainArgs(NamedTuple):
+    options: Namespace
+    inputdir: Optional[str]
+    outputdir: str
 
 def _call_from_python(args: tuple) -> _MainArgs:
     if len(args) == 2:
         return _MainArgs(options=args[0], inputdir=None, outputdir=args[1])
     if len(args) == 3:
         return _MainArgs(options=args[0], inputdir=args[1], outputdir=args[2])
-    raise ValueError(f"decorated main was given: {args}")
+    else:
+        raise ValueError(f"decorated main was given: {args}")
 
 
 def _call_from_cli(parser: argparse.ArgumentParser) -> _MainArgs:

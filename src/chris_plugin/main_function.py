@@ -11,7 +11,7 @@ from inspect import Signature, Parameter
 T = TypeVar("T")
 FsMainFunction = Callable[[Namespace, Path], T]
 DsMainFunction = Callable[[Namespace, Path, Path], T]
-MainFunction = Union[FsMainFunction[T], DsMainFunction[T]]
+MainFunction = FsMainFunction[T] | DsMainFunction[T]
 
 
 def get_function_params(_s: Signature) -> Tuple[type, ...]:
