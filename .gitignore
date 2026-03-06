@@ -130,7 +130,12 @@ venv.bak/
 .mypy_cache/
 .dmypy.json
 dmypy.json
+
+# pyrefly checker
 pyrefly.toml
+
+#uv
+uv.lock
 
 # Pyre type checker
 .pyre/
