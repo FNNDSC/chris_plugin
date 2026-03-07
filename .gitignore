@@ -131,12 +131,6 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
-# pyrefly checker
-pyrefly.toml
-
-#uv
-uv.lock
-
 # Pyre type checker
 .pyre/
 
