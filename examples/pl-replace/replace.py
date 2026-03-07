@@ -74,7 +74,7 @@ def main(options, inputdir: Path, outputdir: Path):
     mapper = PathMapper.file_mapper(inputdir, outputdir, glob=options.inputPathFilter)
     r = Replacer(find=options.find, replace=options.replace, slow=options.slow)
 
-    logger.debug(f"Using %d threads", options.threads)
+    logger.debug("Using %d threads", options.threads)
     with logging_redirect_tqdm():
         results = thread_map(
             lambda t: r.process_file(*t),

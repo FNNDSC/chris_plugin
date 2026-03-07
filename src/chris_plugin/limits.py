@@ -12,7 +12,7 @@ from typing import Callable
 __CGROUP_MEMORY_LIMIT_FILE = Path("/sys/fs/cgroup/memory/memory.limit_in_bytes")
 
 
-def _linux_only(f: Callable) -> Callable:
+def _linux_only(f: Callable) -> None:
     """
     A decorator which denotes the function is only supported on Linux.
     """
@@ -26,7 +26,7 @@ def get_cpu_count() -> int:
     return len(os.sched_getaffinity(0))
 
 
-def get_memory_limit() -> int:
+def get_memory_limit() -> int | None:
     """
 
     Returns

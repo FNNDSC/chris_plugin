@@ -1,0 +1,19 @@
+[project]
+name = "chris-plugin"
+version = "0.4.0"
+description = "ChRIS plugin"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "importlib>=1.0.4",
+    "setuptools>=75.3.4",
+    "tqdm>=4.67.3",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit~=2.19.0",
+    "pytest>=8.3.5",
+    "ruff>=0.15.5",
+    "ty>=0.0.21",
+]

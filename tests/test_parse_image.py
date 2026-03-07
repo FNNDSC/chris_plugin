@@ -74,12 +74,12 @@ def test_parse_image_valid(full_name, version, registry, user, name, repo, tag):
         (
             "python:3",
             "3",
-            f"python:3 is not a valid OCI image tag: must be in the form <registry>/<repo>/<name>:<version>",
+            "python:3 is not a valid OCI image tag: must be in the form <registry>/<repo>/<name>:<version>",
         ),
         (
             "too/many/slashes/for/a/tag:5",
             "5",
-            f"too/many/slashes/for/a/tag:5 is not a valid OCI image tag: must be in the form <registry>/<repo>/<name>:<version>",
+            "too/many/slashes/for/a/tag:5 is not a valid OCI image tag: must be in the form <registry>/<repo>/<name>:<version>",
         ),
     ],
 )

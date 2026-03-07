@@ -11,13 +11,10 @@ import chris_plugin.links as links
 
 from importlib.metadata import Distribution, distribution
 
+from importlib_metadata import packages_distributions  # ty:ignore[unresolved-import]
+
 from chris_plugin.tool.image import ImageTag, InvalidTag
 
-try:
-    # new in Python 3.10
-    from importlib.metadata import packages_distributions
-except ImportError:
-    from importlib_metadata import packages_distributions
 
 import logging
 
@@ -105,7 +102,7 @@ def get_dependents() -> Iterable[Distribution]:
 
 
 def dedupe(deps: Iterable[Distribution]) -> Dict[str, Distribution]:
-    return {d.name: d for d in deps}
+    return {d.metadata["Name"]: d for d in deps}
 
 
 def is_dependent(d: Distribution) -> bool:
@@ -157,7 +154,7 @@ def entrypoint_of(d: Distribution) -> str:
     eps = [ep for ep in d.entry_points if ep.group == "console_scripts"]
     if not eps:
         print(
-            f'"{d.name}" does not have any console_scripts defined in its setup.py.\n'
+            f'"{d.metadata.get("Name")}" does not have any console_scripts defined in its setup.py.\n'
             f"For help, see {links.setup_py_help}",
             file=sys.stderr,
         )
@@ -166,10 +163,16 @@ def entrypoint_of(d: Distribution) -> str:
         # multiple console_scripts found, but maybe they're just the same thing
         if len(frozenset(eps)) > 1:
             print(
-                f'Multiple console_scripts found for "{d.name}": {str(eps)}',
+                f'Multiple console_scripts found for "{d.metadata[""]}": {str(eps)}',
                 file=sys.stderr,
             )
-    return eps[0].name
+    
+    cmd = shutil.which(eps[0].name)
+    if cmd is None:
+        print("Command not found: ...", file=sys.stderr)
+        sys.exit(1)
+    
+    return cmd
 
 
 def get_or_guess(name: Optional[str]) -> Tuple[List[str], Distribution]:
@@ -177,7 +180,7 @@ def get_or_guess(name: Optional[str]) -> Tuple[List[str], Distribution]:
     mods = entrypoint_modules(dist)
     if not mods:
         print(
-            f"No entrypoint modules found for {dist.name}. "
+            f"No entrypoint modules found for {dist.metadata.get('Name')}."
             "In your ChRIS plugin's setup.py, please specify "
             "entry_points={'console_scripts': [...]}",
             file=sys.stderr,
@@ -200,7 +203,7 @@ def main():
         sys.exit(1)
 
     details = get_registered()
-    command = Path(shutil.which(entrypoint_of(dist)))
+    command = Path(entrypoint_of(dist))
     plugin_name = args.name if args.name is not None else image.name
     public_repo = (
         args.public_repo

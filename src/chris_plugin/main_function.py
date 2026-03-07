@@ -4,7 +4,7 @@ Helpers for inspecting the main function of a ChRIS plugin.
 
 from pathlib import Path
 from argparse import Namespace
-from typing import Union, Callable, Tuple, TypeVar
+from typing import Callable, Tuple, TypeVar, Union
 import inspect
 from inspect import Signature, Parameter
 

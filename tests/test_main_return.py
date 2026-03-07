@@ -7,7 +7,7 @@ from chris_plugin import chris_plugin
 
 
 @chris_plugin(singleton=False)
-def __returns_none_fs(_options, _path) -> None:
+def __returns_none_fs(_option: Namespace, _path: Path) -> None:
     pass
 
 

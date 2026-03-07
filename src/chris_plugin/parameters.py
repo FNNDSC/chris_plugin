@@ -11,7 +11,7 @@ from chris_plugin._atypes import (
     StoreFalseAction,
     VersionAction,
 )
-from typing import Optional, Any, Sequence, List, Tuple, Union, get_args
+from typing import Optional, Any, Sequence, List, Tuple, Union, cast, get_args
 
 _ALLOWED_PARAM_TYPES = get_args(ParameterType)
 
@@ -75,7 +75,7 @@ def serialize_bool_action(a: Union[StoreTrueAction, StoreFalseAction]) -> Parame
         a,
         type="bool",
         action="store_" + str(a.const).lower(),
-        help=a.help,
+        help=a.help or "",
         default=(not a.const),
     )
 
@@ -125,7 +125,7 @@ def pick_default(t: ParameterType, required: bool, default: Optional[Any]) -> An
         return default
     if required:
         return None
-    return Placeholders.get_for(t)
+    return Placeholders.get_for(t)    
 
 
 def get_param_type(a: StoreAction) -> ParameterType:
@@ -133,19 +133,23 @@ def get_param_type(a: StoreAction) -> ParameterType:
         return "path"
     if a.type is Special.unextpath:
         return "unextpath"
+
     if a.type is None:
-        if a.default is not None:
-            t = type(a.default)
-        else:
-            t = str
-    else:
+        t = type(a.default) if a.default is not None else str
+    elif isinstance(a.type, type):
         t = a.type
+    else:
+        raise ValueError(
+            f"Unsupported parameter type {a.type!r}. "
+            f"Expected a type class, got {type(a.type).__name__}"
+        )
+
     if t.__name__ not in _ALLOWED_PARAM_TYPES:
         raise ValueError(
-            f"Unsupported parameter type {t.__name__}. Supported types are {_ALLOWED_PARAM_TYPES}"
+            f"Unsupported parameter type {t.__name__}. "
+            f"Supported types are {_ALLOWED_PARAM_TYPES}"
         )
-    # noinspection PyTypeChecker
-    return t.__name__
+    return cast(ParameterType, t.__name__)
 
 
 def check_default_is_of_type(a: StoreAction):
@@ -155,6 +159,8 @@ def check_default_is_of_type(a: StoreAction):
     if a.default is None:
         return
     if a.type is None:
+        return
+    if not isinstance(a.type, type):
         return
     if not isinstance(a.default, a.type):
         raise TypeError(f"default={a.default} violates type={a.type}: {str(a)}")
