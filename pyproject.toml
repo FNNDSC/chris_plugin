@@ -1,0 +1,6 @@
+[project]
+name = "chris-plugin"
+dynamic = ["version", "description"]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []

@@ -173,7 +173,7 @@ def entrypoint_of(d: Distribution) -> str:
     cmd = shutil.which(eps[0].name)
     if cmd is None:
         print(f"Command not found: ...", file=sys.stderr)
-        sys,exit(1)
+        sys.exit(1)
     
     return cmd
 
