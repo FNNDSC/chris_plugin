@@ -3,4 +3,15 @@ name = "chris-plugin"
 dynamic = ["version", "description"]
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "setuptools>=82.0.0",
+    "tqdm>=4.67.3",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit~=2.19.0",
+    "pytest~=7.1.2",
+    "tqdm>=4.67.3",
+    "ty>=0.0.21",
+]

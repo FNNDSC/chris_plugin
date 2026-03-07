@@ -22,7 +22,7 @@ def _resolve_type(
         print(e)
         sys.exit(1)
 
-    inspected_type: ChrisPluginType = "fs" if is_fs(func) else "ds"  # type: ignore
+    inspected_type: ChrisPluginType = "fs" if is_fs(func) else "ds" 
     if plugin_type is None:
         return inspected_type
     if plugin_type == "ts":
@@ -56,7 +56,7 @@ def chris_plugin(
 
 @overload
 def chris_plugin(
-    main: None = None,
+    main: MainFunction,
     /,
     *,
     parser: Optional[argparse.ArgumentParser] = None,
@@ -77,7 +77,7 @@ def chris_plugin(
 
 
 def chris_plugin(
-    main: Optional[MainFunction] = None,
+    main: MainFunction,
     /,
     *,
     parser: Optional[argparse.ArgumentParser] = None,
