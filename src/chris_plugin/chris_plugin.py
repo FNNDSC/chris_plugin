@@ -4,7 +4,6 @@ import argparse
 import copy
 import functools
 import sys
-from collections import namedtuple
 from pathlib import Path
 from typing import Callable, Optional, cast, overload
 
@@ -50,13 +49,13 @@ def _check_is_dir(d: Path):
 @overload
 def chris_plugin(
     main: MainFunction,
-    /,
+    /,    
 ) -> Callable[[], T]: ...
 
 
 @overload
 def chris_plugin(
-    main: MainFunction,
+    main: None = None,
     /,
     *,
     parser: Optional[argparse.ArgumentParser] = None,
@@ -77,7 +76,7 @@ def chris_plugin(
 
 
 def chris_plugin(
-    main: MainFunction,
+    main: Optional[MainFunction] = None,
     /,
     *,
     parser: Optional[argparse.ArgumentParser] = None,

@@ -196,7 +196,7 @@ class PathMapper(Iterable[Tuple[Path, Path]]):
     def __post_init__(self):
         if isinstance(self.globs, str):
             raise TypeError(
-                f"globs must not be a plain str. Use list[str] or tuple[str] instead."
+                "globs must not be a plain str. Use list[str] or tuple[str] instead."
             )
         if not self.input_dir.is_dir():
             raise ValueError(f"Not a directory: {self.input_dir}")

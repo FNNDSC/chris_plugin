@@ -4,14 +4,14 @@ Helpers for inspecting the main function of a ChRIS plugin.
 
 from pathlib import Path
 from argparse import Namespace
-from typing import Union, Callable, Tuple, TypeVar
+from typing import Callable, Tuple, TypeVar, Union
 import inspect
 from inspect import Signature, Parameter
 
 T = TypeVar("T")
 FsMainFunction = Callable[[Namespace, Path], T]
 DsMainFunction = Callable[[Namespace, Path, Path], T]
-MainFunction = FsMainFunction[T] | DsMainFunction[T]
+MainFunction = Union[FsMainFunction[T], DsMainFunction[T]]
 
 
 def get_function_params(_s: Signature) -> Tuple[type, ...]:
