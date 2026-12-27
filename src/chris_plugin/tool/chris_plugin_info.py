@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 from typing import Iterable, Optional, Tuple, List, Dict
 import json
+import string
+from email.message import Message
 from chris_plugin._registration import get_registered
 from chris_plugin.parameters import serialize
 import chris_plugin.links as links
@@ -186,6 +188,27 @@ def get_or_guess(name: Optional[str]) -> Tuple[List[str], Distribution]:
     return mods, dist
 
 
+def _plugin_metadata(metadata: Message) -> Dict[str, Optional[str]]:
+    """Read legacy fields and their equivalents in modern wheel metadata."""
+    urls = {}
+    normalize = str.maketrans("", "", string.punctuation + string.whitespace)
+    for entry in metadata.get_all("Project-URL", []):
+        label, _, url = entry.partition(",")
+        if url.strip():
+            urls[label.translate(normalize).lower()] = url.strip()
+
+    return {
+        "description": metadata.get("Summary"),
+        "documentation": (
+            metadata.get("Home-page")
+            or urls.get("documentation")
+            or urls.get("docs")
+            or urls.get("homepage")
+        ),
+        "license": metadata.get("License") or metadata.get("License-Expression"),
+    }
+
+
 def main():
     args = parser.parse_args()
     mods, dist = get_or_guess(args.distribution)
@@ -218,9 +241,7 @@ def main():
         "authors": f'{setup["Author"]} <{setup["Author-email"]}>',
         "title": details.title if details.title else setup["Name"],
         "category": details.category,
-        "description": setup["Summary"],
-        "documentation": setup["Home-page"],
-        "license": setup["License"],
+        **_plugin_metadata(setup),
         "version": setup["Version"],
         # ChRIS_ultron_backEnd version 2.8.1 requires these three to be defined
         # https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/fd38ae519dd1baf59c27677eb5a8ba774dc5f198/chris_backend/plugins/models.py#L174-L176
